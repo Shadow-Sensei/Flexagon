@@ -30,3 +30,36 @@ including rejected and deferred alternatives.
 
 Previous decisions shall be preserved to maintain
 a chronological record of engineering reasoning.
+
+## DEC-001 — Hardware Description Language
+
+**Date:** 22 December 2026
+**Status:** Accepted
+
+### Engineering Problem
+
+Which Hardware description language to use?
+
+### Proposed Solution
+
+Use VHDL as the primary hardware description language.
+
+### Alternative Considered
+
+SystemVerilog was considered, but VHDL was choosen because of it's explicitness.
+
+### Rationale
+
+Develop an understanding of concurrent hardware
+description, explicit data types and RTL design.
+
+### Trade-offs
+
+1. Higher Verbosity 
+2. SystemVerilog is very important in ASIC industry
+
+### Conditions for reconsideration
+
+Will continue the development on VHDL only.
+
+---
