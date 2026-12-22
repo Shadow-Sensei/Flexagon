@@ -3,70 +3,30 @@ Engineering decisions, alternatives considered and reasoning.
 
 # Engineering Decision Log
 
-## DEC-001 — Hardware Description Language
+## Decision Recording Policy
 
-**Date:** 22 December 2026
-**Status:** Accepted
+All significant engineering proposals shall be documented,
+including rejected and deferred alternatives.
 
-### Decision
+### Decision Status
 
-Use VHDL as the primary hardware description language.
+- Proposed
+- Accepted
+- Rejected
+- Deferred
+- Superseded
 
-### Rationale
+### Decision Structure
 
-Develop an understanding of concurrent hardware
-description, explicit data types and RTL design.
+- Decision ID and title
+- Date
+- Status
+- Engineering problem
+- Proposed solution
+- Alternatives considered
+- Rationale
+- Trade-offs
+- Conditions for reconsideration
 
----
-
-## DEC-002 — Processor Architecture
-
-**Date:** 22 December 2026
-**Status:** Accepted
-
-### Decision
-
-Implement a 32-bit single-cycle RISC-V processor
-supporting a subset of RV32I.
-
-### Rationale
-
-A single-cycle implementation provides a manageable
-starting point for understanding datapaths, control
-signals and instruction execution.
-
-### Trade-offs
-
-- Simpler control logic.
-- Clock period constrained by the longest
-  combinational path.
-- Limited performance compared with a well-designed
-  pipelined implementation.
-
----
-
-## DEC-003 — Development Methodology
-
-**Date:** 22 December 2026
-**Status:** Accepted
-
-### Decision
-
-Follow a bottom-up design methodology.
-
-### Rationale
-
-Design and verify individual hardware components
-before integrating them into larger subsystems.
-
----
-
-## DEC-004 — Repository Organization
-
-**Date:** 22 December 2026
-**Status:** Accepted
-
-### Decision
-
-Introduce directories and source files incrementally
-as their respective components are developed.
+Previous decisions shall be preserved to maintain
+a chronological record of engineering reasoning.
