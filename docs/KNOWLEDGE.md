@@ -46,3 +46,40 @@ misconceptions, discoveries and learning gaps.
 ### Practical Experience
 
 No VHDL modules written or simulated yet.
+
+## 25 December 2026 — CMOS inverter and two-input NAND
+
+### How does a gate choose its output voltage?
+
+Start at the output wire Y. Trace a conducting path from Y to each supply rail. In a stable, valid input state, a complementary static CMOS gate connects Y to exactly one rail. A path to VDD drives HIGH. A path to ground drives LOW. Paths to both cause contention. With neither path, Y floats and its voltage can depend on earlier charge.
+
+An inverter has a PMOS between VDD and Y and an NMOS between Y and ground. The input drives both insulated gates. The two switches share only Y, so they are not parallel. Parallel devices must share both endpoints.
+
+### Deriving NAND from the LOW rows
+
+Only 11 requires a path to ground. Both NMOS switches must conduct for that path to exist, so put them in series from Y through N_A, node X and N_B to ground. Either input being LOW must connect Y to VDD, so place P_A and P_B in parallel between VDD and Y. One fixed circuit must satisfy every row.
+
+| A B | Path from Y to VDD | Path from Y to ground | Y | Internal node X |
+|---|---|---|---|---|
+| 00 | Both PMOS branches | None | HIGH | Isolated in the ideal model |
+| 01 | P_A | Broken at N_A | HIGH | Ground through N_B |
+| 10 | P_B | Broken at N_B | HIGH | Connected to Y through N_A in the switch model |
+| 11 | None | N_A and N_B in series | LOW | Ground through N_B |
+
+### Where does the current come from at 11?
+
+Start at 01. P_A has charged the load capacitance at Y and N_B holds X near ground. Raise A to 1. P_A switches off and N_A switches on. The charge stored at Y can now discharge through both NMOS channels to ground. Once Y settles near ground, the path remains available with essentially zero steady current in the ideal unloaded circuit.
+
+The driving circuit supplies the gate voltages. An NMOS conducts strongly when its gate is sufficiently positive relative to its source. With X near ground, N_A has a large gate-to-source voltage even though the pull-up is off. The insulated gate controls the channel. It does not supply the discharge current.
+
+### Misconceptions and corrections
+
+- **The output must come last.** Y is the junction whose voltage the next gate senses. Rotating the drawing changes no connections.
+- **All four transistors must carry current.** An open switch matters because it blocks a path. An ON switch can carry zero current. In circuit terminology, closed means conducting and open means disconnected.
+- **Both NMOS devices connect directly to ground.** Only N_B does. N_A connects Y to X. At 10, P_B drives Y high and N_A can charge X.
+- **A logic level requires a continuous supply-to-ground current.** A voltage can persist without steady current. Load capacitance includes the next gates’ input capacitances, wiring and output device capacitances. These exist in both switch states. For a fixed capacitance, changing voltage requires a change in charge, ΔQ = C ΔV.
+- **An ON NMOS always acts like a wire.** At 10, as an initially low X charges, V_GS of N_A falls. Strong charging weakens near VDD minus the threshold voltage. The earlier 4 V example assumed a 5 V supply and a constant 1 V threshold. It is an estimate for X, not a guaranteed voltage or the output Y.
+
+### To check independently
+
+Redraw the inverter and NAND. Explain 01 → 11 and 10 → 11 separately. Which device first provides a path from X to ground in each case? Then derive NOR from its LOW rows and check all four inputs.
