@@ -83,3 +83,29 @@ The driving circuit supplies the gate voltages. An NMOS conducts strongly when i
 ### To check independently
 
 Redraw the inverter and NAND. Explain 01 → 11 and 10 → 11 separately. Which device first provides a path from X to ground in each case? Then derive NOR from its LOW rows and check all four inputs.
+
+## Checkpoint 2 — 26 December 2026
+
+### Deriving a static CMOS gate
+
+For Y = ¬F, build the NMOS path to ground from F. AND joins groups in series and OR joins groups in parallel. For the PMOS path to VDD, swap series and parallel at every level. Each PMOS conducts for a LOW input. When distributing a complement, swap AND and OR and complement each operand. Keep the parentheses until the grouping is clear.
+
+| Exercise | Pull-down condition F | Pull-up condition Y |
+|---|---|---|
+| NOR | A + B | A′B′ |
+| AOI21 | AB + C | (A′ + B′)C′ |
+| OAI22 | (A + B)(C + D) | A′B′ + C′D′ |
+| Five inputs | A(B + C) + DE | (A′ + B′C′)(D′ + E′) |
+
+For AOI21, try A = 0, B = 1, C = 0. Y must be HIGH. Three series PMOS devices would leave Y floating because B blocks the only pull-up path. A single counterexample exposes the wiring error.
+
+### Counting paths and estimating delay
+
+- In the five-input exercise, the longest pull-up path crosses PB, PC and either PD or PE. Every pull-down path crosses two devices, either NA with NB or NC, or ND with NE. Count devices along one path. Five devices can be ON without forming a five-device stack.
+- During a transition, current can divide among parallel paths. A lower resistance draws more current for the same voltage drop. At equilibrium, conducting branches can carry zero current.
+- Wider devices generally reduce ON resistance and increase capacitance. The preceding gate drives the input capacitance. The output sees diffusion, wiring and downstream loads. Both logic gates and buffers can be sized. A buffer can isolate earlier logic from a large load.
+- A four-input NAND and two AND2 gates feeding a NAND2 have the same truth table. The first has a deeper NMOS stack. The second adds stages. Neither input count nor gate count alone determines delay. The crossover at 1.5 times the internal capacitance came from an illustrative falling-edge RC model. It was never measured. A real comparison needs mapped cells, input slew, output load, wiring and operating conditions.
+
+### Open question for the next session
+
+What does a passing VHDL simulation establish about a physical prototype? An ordinary RTL simulation checks the behavior described for the applied stimuli. It does not automatically model transistor widths or routing delay. Synthesis maps supported descriptions to resources such as FPGA lookup tables or ASIC standard cells. Placement, routing and timing analysis address the physical implementation. Revisit this distinction with the same four-input NAND before writing the first gate.
