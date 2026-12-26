@@ -40,3 +40,13 @@ Flexagon 01 — VHDL Fundamentals and First Simulation
 ### Implementation and next milestone
 
 No RTL, testbench or simulation work in this checkpoint. Redraw the circuits, collect questions, then try a two-input NOR without a reference diagram. Once all four rows can be justified by tracing paths, move to the first VHDL gate and verify its truth table in GHDL. Detailed device physics can wait until it helps explain timing.
+
+## Checkpoint 2 — 26 December 2026
+
+- Redrew the inverter and NAND and derived NOR independently. Worked through AOI21, OAI22 and a five-input compound gate. Corrected De Morgan grouping and distinguished maximum stack depth from the total number of devices.
+- Compared two four-input NAND implementations by hand. Reviewed current division, sizing, buffering and load-dependent delay. See [Checkpoint 2 notes](KNOWLEDGE.md#checkpoint-2--26-december-2026).
+- No processor architecture changes. The target hardware remains open. No RTL, testbench, simulation, synthesis or hardware verification completed in this checkpoint.
+
+### Resume here
+
+Explain why the same VHDL description can be simulated or synthesized and how an FPGA and ASIC might implement it differently. Then predict the four rows of a two-input NAND, write the entity and architecture in VS Code, and build a self-checking testbench. Run all four cases in GHDL and inspect the waveform in GTKWave. The developer writes and commits the implementation, tests and waveforms.
