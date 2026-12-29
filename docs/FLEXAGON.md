@@ -51,6 +51,7 @@ RISC-V processor from first principles using VHDL.
     │   ├── KNOWLEDGE.md
     │   └── DECISIONS.md
     ├── rtl/
+    │   ├── gates/
     │   ├── alu/
     │   ├── registers/
     │   ├── control/
@@ -61,3 +62,7 @@ RISC-V processor from first principles using VHDL.
     └── programs/
 
 Directories will be introduced as development progresses.
+
+## First arithmetic milestone
+
+Start with a self-checking NAND simulation. Then verify a half adder (four binary input pairs) and a one-bit full adder (eight input triples). Chain 32 full adders by wiring each carry-out to the next carry-in. Check the 32-bit sum and final carry against a widened 33-bit reference calculation. This is a learning implementation. The final ALU architecture remains open.
