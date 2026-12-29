@@ -109,3 +109,117 @@ For AOI21, try A = 0, B = 1, C = 0. Y must be HIGH. Three series PMOS devices wo
 ### Open question for the next session
 
 What does a passing VHDL simulation establish about a physical prototype? An ordinary RTL simulation checks the behavior described for the applied stimuli. It does not automatically model transistor widths or routing delay. Synthesis maps supported descriptions to resources such as FPGA lookup tables or ASIC standard cells. Placement, routing and timing analysis address the physical implementation. Revisit this distinction with the same four-input NAND before writing the first gate.
+
+## Checkpoint 03 — From transistors to VHDL
+
+**26–29 December 2026** · [Worked NAND trace](#the-nand-experiment) · [Verification plan](#how-will-we-check-the-gate)
+
+### What did the CMOS work buy us?
+
+**Where does the charge come from?** At 01, the conducting PMOS controlled by A connects Y to VDD. At 11, the two NMOS channels provide the discharge path to ground. A and B control the channels. The supply provides the energy. Ordinary digital RTL assumes power is present. A logic type does not replace a supply pin.
+
+**Why should different targets agree?** Both implementations must preserve the specified function for stable valid inputs. NAND universality means any Boolean function can be built from NANDs. Equivalence also applies to a non-universal gate such as AND.
+
+**Does writing AND followed by NOT force two physical gates?** Both expressions can map to a single ASIC NAND cell or an FPGA lookup table. A four-input NAND and a tree of smaller gates may also map identically. Synthesis can optimize intermediate logic subject to the target, constraints and available resources. RTL delta counts cannot predict cell count, propagation delay or maximum clock frequency. A standalone NAND has no clock. A synchronous design needs timing analysis of implemented paths.
+
+### Reading the first source file
+
+| Question | Answer |
+|---|---|
+| What does the entity specify here? | The interface. A and B are input ports and Y is an output. Renaming the entity cannot turn NAND into AND. |
+| Where is the function? | In the dataflow architecture. The expression `not (A and B)` drives Y. One entity may have several architectures. |
+| What belongs before the architecture's `begin`? | Internal declarations such as signals and constants. Concurrent statements follow it. |
+| Why group A and B? | They share a mode and type. In VHDL-2008 a semicolon separates adjacent port declarations. The semicolon after the closing parenthesis ends the port clause. |
+| Are uppercase names different? | Basic identifiers are case-insensitive. Lowercase is a style choice. |
+| Is port mapping the logic function? | Port mapping connects a particular instance's formal ports to signals in its surroundings. |
+| How do the modelling styles differ? | Structural code describes instances and wiring, dataflow describes signal relationships and behavioral code can describe rules in a process. Styles can be mixed. Boolean operators can appear in several styles. |
+
+A process runs concurrently with other processes. Its statements execute in order until it suspends. A process describing a multiplexer can still infer combinational circuitry. Sequential statements alone do not imply stored state.
+
+### Who declared std_logic?
+
+In `signal a : std_logic;` the author declares a signal named a. Its subtype already exists in the IEEE package. The number 1164 identifies the IEEE standard for multivalued logic.
+
+- `library ieee;` makes the library name available. One may refer to `ieee.std_logic_1164.std_logic`.
+- `use ieee.std_logic_1164.all;` lets the analyser resolve names such as `std_logic` directly where the clause applies, subject to naming conflicts. Scope concerns the region of a declaration. Visibility concerns which declaration a name can denote at a particular point.
+- Compare Python's `math.sqrt` with `from math import sqrt`. Python binds names at runtime. C header inclusion is textual preprocessing. VHDL resolves declarations during analysis. This works without editor autocomplete and creates no gates.
+
+**Type versus direction.** The port mode says which way information travels. The type says which values are permitted. The two values of `bit` suffice for ordinary binary data. The resolved subtype `std_logic` also models common simulation conditions.
+
+| Value | Interpretation |
+|---|---|
+| U | Uninitialized |
+| X | Forcing unknown, e.g. conflicting strong 0 and 1 drivers |
+| 0, 1 | Forcing low and high |
+| Z | High impedance |
+| W | Weak unknown |
+| L, H | Weak low and high |
+| - | Don't care |
+
+Resolution combines multiple drivers. A high-impedance driver can coexist with another active driver. These values do not calculate analogue charge retention, voltages or short-circuit current.
+
+### What does GHDL know?
+
+Analysis checks language rules. A valid NOR expression in an entity named NAND can pass. The library catalogue `work-obj08.cf` lists analysed units, source locations and dependencies. It can be regenerated. The name refers to the default working library and VHDL-2008 group. It is not a list of physical gates.
+
+Elaboration builds the chosen top-level hierarchy and its connections. Simulation executes the model. Synthesis uses supported descriptions to build hardware logic, a separate task.
+
+### How will we check the gate?
+
+The testbench is outside the DUT (design under test) and contains an instance of it. No external ports are needed in this experiment. Declare changing signals inside the testbench architecture and map them to A, B and Y. The stimulus process drives A and B. The DUT drives actual Y. Assertions compare it with an independent expectation.
+
+| A | B | Expected Y | Why? |
+|---|---|---|---|
+| 0 | 0 | 1 | Neither NMOS conducts |
+| 0 | 1 | 1 | A breaks the path to ground |
+| 1 | 0 | 1 | B breaks the path to ground |
+| 1 | 1 | 0 | Both NMOS conduct |
+
+A mistaken NOR passes 00 and 11. The mixed rows expose it. A test oracle supplies the expected answer, like an assertion in a software unit test. Copying the DUT's expression into the checker could repeat its bug. Two 32-bit operands already have 2⁶⁴ pairs before carry-in. Use edge cases and an independently widened arithmetic reference when exhaustive enumeration becomes impractical.
+
+### Why have simulation time at all?
+
+In transient CFD, solver iterations consume computer time while establishing a solution at one modelled instant. In VHDL, a simulator can likewise spend real time on several rounds of work at one timestamp. Delta cycles follow event scheduling rules. They are not numerical convergence iterations.
+
+| Quantity | What it measures |
+|---|---|
+| Wall time | How long the computer spends running the simulation |
+| Simulation time t | When a modelled event happens, e.g. 100 ns |
+| Delta index δ | The order of simulation cycles at the same t |
+
+A combinational experiment can finish at 0 ns. Time lets us model separated stimuli, delays and clocks. An ideal 100 MHz clock repeats every 10 ns. A rising edge is a LOW-to-HIGH transition and a falling edge is the reverse. Duty cycle is high time divided by period, so 50% gives 5 ns high per 10 ns. A data input can have an edge too. The simulator needs no circuit clock for delta cycles.
+
+### Why does the simulator defer a signal update?
+
+**Does it detect a dependency first?** The assignment rule applies even to unrelated signals. An ordinary zero-delay signal assignment evaluates its right side now and schedules a driver transaction for the next update at this timestamp. The running process continues until suspension. A variable assignment with `:=` changes the variable immediately.
+
+**How can one CPU preserve concurrency?** In a single process executing `A <= B;` then `B <= A;` once, both reads see the current values. Starting at 01, the pending values are 10. Both take effect together after suspension. Immediate variable assignments in that order would instead give 11. The simulator need not recognize a swap. Two continuously active feedback assignments would be a different experiment.
+
+**Where do dependencies matter?** A change in effective signal value is an event. It can wake a process sensitive to that signal. The concurrent assignment driving Y responds to A or B. Following dependencies backwards asks what Y needs. Following events forwards asks what to reevaluate. Independent calculations can run serially on a CPU while reading the same current signal values.
+
+**What is zero delay?** It describes an assignment here. Omitting an explicit delay in an ordinary assignment schedules the new value with zero elapsed simulation time. A separate update cycle still occurs. With `after 2 ns` the transaction instead targets a later timestamp. The number of intermediate signal assignments can change delta depth even if synthesis produces the same hardware.
+
+### The NAND experiment
+
+Start with settled inputs 00 and output 1. In one stimulus process, schedule both inputs HIGH, then observe at P, Q, R and S. The gate has one concurrent output assignment and no explicit delay. These are hand predictions for direct signal connections.
+
+| Point | Time | Relative delta | A | B | Y | What can be observed? |
+|---|---|---|---|---|---|---|
+| P | 100 ns | δ0 | 0 | 0 | 1 | Both inputs are scheduled. The process has not suspended. |
+| Q | 100 ns | δ1 | 1 | 1 | 1 | After one zero-time wait the inputs have changed. The NAND evaluation and checker can run in either order. |
+| R | 100 ns | δ2 | 1 | 1 | 0 | After the second zero-time wait the output has updated. |
+| S | 110 ns | New timestamp | 1 | 1 | 0 | After a further 10 ns wait the settled result remains visible. |
+
+Three observations at 100 ns span two delta advances. The first row labels our starting cycle. A zero-time wait resumes the process in the next cycle at the same time. It does not promise that all dependent logic has settled. A positive test interval allows zero-delay logic to settle and makes a waveform readable. It does not measure propagation delay.
+
+**Inverter cross-check.** For `Y <= not A;` starting at A=0, Y=1, schedule A HIGH at 20 ns. The observed pairs (A,Y) are 01 immediately, 11 after one zero-time wait and 10 after two. Time stays at 20 ns. Three cascaded inverters with separate intermediate signals require three output update rounds after the input event. Putting all inversions into one expression takes one.
+
+**Can time get stuck?** With X initialized to 0, the concurrent feedback assignment `X <= not X;` keeps producing new events at the same time. A simulator may stop at its delta limit. A simple self-assignment of a stable value would not cause that oscillation.
+
+**Try next.** Insert a zero-time wait between scheduling A and B. Predict when each input changes and when Y first falls. Use reports at the observation points to distinguish events that a waveform viewer may collapse.
+
+### Further reading
+
+- [IEEE 1164 — multivalued logic](https://standards.ieee.org/ieee/1164/1767/)
+- [VHDL reference manual — simulation cycle, section 12.6.4](https://rti.etf.bg.ac.rs/rti/ri5rvl/tutorial/TUTORIAL/IEEE/HTML/1076_12.HTM)
+- [GHDL — library database](https://ghdl.github.io/ghdl/using/ImplementationOfVHDL.html#library-database)
