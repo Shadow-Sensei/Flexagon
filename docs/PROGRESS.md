@@ -50,3 +50,24 @@ No RTL, testbench or simulation work in this checkpoint. Redraw the circuits, co
 ### Resume here
 
 Explain why the same VHDL description can be simulated or synthesized and how an FPGA and ASIC might implement it differently. Then predict the four rows of a two-input NAND, write the entity and architecture in VS Code, and build a self-checking testbench. Run all four cases in GHDL and inspect the waveform in GTKWave. The developer writes and commits the implementation, tests and waveforms.
+
+## Checkpoint 03 — 29 December 2026
+
+### Completed locally
+
+- Wrote the NAND entity with two inputs and one output, then a dataflow architecture using `not (A and B)`. Corrected the spelling of `architecture`. The shared GHDL catalogue lists both design units.
+- Recovered the local decision log after an overwrite. Discussed keeping generated GHDL catalogues out of Git.
+- Predicted the NAND transition from 00 to 11 through two zero-time waits. The [worked trace](KNOWLEDGE.md#checkpoint-03--from-transistors-to-vhdl) explains why A and B update together, why Y follows and why the final timestamp is 110 ns.
+
+### Verification status
+
+The source was analysed locally. No passing testbench, waveform, synthesis or hardware timing result has been reported. The NAND and testbench are absent at their planned paths on main at this checkpoint. The trace is a prediction, not a simulator log.
+
+### Resume here
+
+1. Write a portless `nand_gate_tb` with three internal signals. Instantiate `work.nand_gate(dataflow)` and connect its ports.
+2. Check 00, 01, 10 and 11 against independent expected values. Allow settling before each assertion. Run in GHDL and inspect the waveform in GTKWave.
+3. Derive and verify the half adder, then the full adder. Build a 32-bit ripple-carry adder and test long carry propagation, carry-out and carry-in.
+4. Recheck understanding by moving a zero-time wait between the two input assignments. Predict the first delta in which each input changes.
+
+The developer writes and commits the implementation and verification files. No change to the RV32I subset or single-cycle target.
