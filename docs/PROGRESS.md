@@ -71,3 +71,24 @@ The source was analysed locally. No passing testbench, waveform, synthesis or ha
 4. Recheck understanding by moving a zero-time wait between the two input assignments. Predict the first delta in which each input changes.
 
 The developer writes and commits the implementation and verification files. No change to the RV32I subset or single-cycle target.
+
+## Checkpoint 04 — First hardware verification
+
+**31 December 2026** · [Implementation ac14574](https://github.com/Shadow-Sensei/Flexagon/commit/ac1457464367f41eea110dc7c286f939520f6513)
+
+### What passed
+
+- The developer wrote a portless testbench, connected the three internal signals to the NAND instance and checked all four binary combinations with assertions in GHDL.
+- A temporary change from AND to OR inside the negation turned NAND into NOR. The 00 check passed. The 01 assertion failed at 20 ns as expected. GHDL stopped on that error.
+- The developer restored NAND and regenerated the waveform. The [committed VCD](../simulations/nand_gate.vcd) agrees with the NAND truth table at all four input pairs and shows the return to 00 at 40 ns. The testbench and DUT signals match at each recorded timestamp.
+- The commit includes the RTL, testbench, passing waveform and root `.gitignore`. The [run instructions](../README.md#reproduce-the-simulation) use a separate output file.
+
+### Verification boundary
+
+One combinational block has passed exhaustive binary functional simulation. Other logic states, synthesized hardware, physical timing and processor instructions remain unverified. The 10 ns spacing is a test choice. See the [trace and timing notes](KNOWLEDGE.md#checkpoint-04--reading-the-nand-waveform).
+
+### Checkpoint 05 — From gates to arithmetic
+
+Start with pencil and paper. For each pair of one-bit inputs, write their sum as a two-bit binary number. Which column is the sum bit and which is the carry? Derive each Boolean expression independently before writing VHDL.
+
+Verify all four half-adder cases, then all eight one-bit full-adder cases. Check a four-stage ripple chain before scaling to 32 bits. Compare against a widened reference that preserves carry-out. Carry-lookahead and Kogge–Stone remain candidates for later comparison.
