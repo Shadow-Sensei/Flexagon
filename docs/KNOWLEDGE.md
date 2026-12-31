@@ -223,3 +223,47 @@ Three observations at 100 ns span two delta advances. The first row labels our s
 - [IEEE 1164 — multivalued logic](https://standards.ieee.org/ieee/1164/1767/)
 - [VHDL reference manual — simulation cycle, section 12.6.4](https://rti.etf.bg.ac.rs/rti/ri5rvl/tutorial/TUTORIAL/IEEE/HTML/1076_12.HTM)
 - [GHDL — library database](https://ghdl.github.io/ghdl/using/ImplementationOfVHDL.html#library-database)
+
+## Checkpoint 04 — Reading the NAND waveform
+
+### Which part drives each wire?
+
+The [testbench](../testbench/nand_gate_tb.vhd) has no external ports. Its architecture declares three internal signals without port modes. The stimulus process drives `tb_A` and `tb_B`. The [gate](../rtl/gates/nand_gate.vhd) drives `tb_Y`. In `dut : entity work.nand_gate(dataflow)`, `dut` names this instance. In `Y => tb_Y`, the left name belongs to the gate and the right name belongs to the testbench. The port mode determines direction.
+
+### Why does the 01 error occur at 20 ns?
+
+Read each row horizontally in GTKWave. A high line within a row means 1 and a low line means 0. Read vertically at one instant to obtain the three values. Sample between transitions to avoid confusion about boundaries.
+
+| Applied at | A B | Settled Y | Checked at | NOR experiment |
+|---|---|---|---|---|
+| 0 ns | 00 | 1 | 10 ns | Pass |
+| 10 ns | 01 | 1 | 20 ns | Fails with 0 |
+| 20 ns | 10 | 1 | 30 ns | Would fail, never reached |
+| 30 ns | 11 | 0 | 40 ns | Would pass, never reached |
+| 40 ns | 00 | 1 | No assertion | Return for display only |
+
+The times in the first four columns describe the passing run. For each pair the testbench waits 10 ns before checking the result. At 20 ns it checks 01 before scheduling 10. Replacing AND with OR inside the negation still produces valid VHDL. The independent truth table detects the difference. With `--assert-level=error`, the first mismatch stops the run. A success note on its own cannot establish a pass if the simulator is configured to continue through errors.
+
+### How does the VCD encode the result?
+
+The [saved VCD](../simulations/nand_gate.vcd) uses a 1 fs timescale. Divide its integer timestamps by 1,000,000 to obtain ns. For example, `#30000000` means 30 ns. The header assigns short identifiers within the testbench and DUT scopes.
+
+| Wire | Testbench ID | DUT ID |
+|---|---|---|
+| A | `!` | `$` |
+| B | `"` | `%` |
+| Y | `#` | `&` |
+
+At 30 ns, `1"` sets the recorded B value to 1 and `0#` records Y falling to 0. A keeps its previous value. The leading character distinguishes a timestamp from a scalar value change. The VCD label `reg` alone says nothing about inferred flip-flops. In PowerShell, `Get-Content simulations/nand_gate.vcd -Tail 15` reads the last 15 text lines.
+
+### Why did the first graph end at 30 ns?
+
+The original run checked 11 at 40 ns but its last recorded signal change was at 30 ns. Returning the inputs to 00 after the final assertion made the 30–40 ns LOW interval visible. In the regenerated trace, the two inputs fall and Y rises at the same horizontal position. The simulator applies the input updates first, then updates Y in a later delta at 40 ns. Zooming in cannot separate those deltas in this VCD.
+
+### Three rules worth revisiting
+
+1. A zero-time wait resumes the process one delta later. If the testbench just scheduled both inputs, the gate may still need a second delta to update Y.
+2. At 20 ns, scheduling transactions 10 ns and 3 ns ahead targets 30 ns and 23 ns. Waiting 10 ns and then waiting another 3 ns resumes the process at 30 ns and 33 ns.
+3. A process without any suspension can prevent the update phase entirely. Zero-delay inverter feedback can instead keep advancing deltas without advancing time.
+
+A combinational adder can also settle at one timestamp. The number of delta cycles depends on the model's signal dependencies. Comparing physical adder speeds requires implementation and timing data.
