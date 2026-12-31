@@ -251,3 +251,32 @@ The rule avoids machine-specific changes. Each fresh checkout must analyse its o
 ### Conditions for reconsideration
 
 Narrow the pattern if it matches an intended project file. Revisit when builds move into a dedicated output directory.
+
+---
+
+## DEC-008 — Self-checking tests for combinational blocks
+
+**Date** 31 December 2026  
+**Status** Accepted for the first gate and arithmetic exercises
+
+### Engineering problem
+
+A valid expression can implement the wrong truth table. Manual waveform inspection alone can miss an error or obscure the final input interval.
+
+### Proposed solution
+
+Check independently predicted outputs with assertions after a settling interval. Run GHDL with `--assert-level=error`. Inspect selected traces in GTKWave. Keep the passing NAND VCD as a worked example and generate experimental traces under separate names.
+
+### Alternatives considered
+
+- **Rejected as the only check** — Relying on successful analysis or visual inspection.
+- **Rejected for the NAND checker** — Duplicating the implementation expression to calculate expected values. An identical mistake could survive both copies.
+- **Deferred for larger arithmetic blocks** — Exhaustive enumeration becomes impractical at 32 bits. Use a widened reference and targeted carry cases.
+
+### Rationale and trade-offs
+
+The temporary NOR fault failed at 01 even though 00 passed. Four explicit cases are easy to audit. The 10 ns interval makes each case readable but does not characterize gate delay. Generated traces can create noisy diffs, so preserve only useful examples.
+
+### Conditions for reconsideration
+
+Revisit sampling when introducing clocked logic or explicit delays. Use a scalable checker when individual truth-table rows become hard to maintain.
