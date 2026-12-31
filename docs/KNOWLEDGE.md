@@ -45,7 +45,7 @@ misconceptions, discoveries and learning gaps.
 
 ### Practical Experience
 
-No VHDL modules written or simulated yet.
+On 22 December, no VHDL modules had been written or simulated. By [Checkpoint 04](#checkpoint-04--reading-the-nand-waveform), the two-input NAND gate had passed all four binary cases in GHDL. See the [current implementation counts](PROGRESS.md#current-status).
 
 ## 25 December 2026 — CMOS inverter and two-input NAND
 
