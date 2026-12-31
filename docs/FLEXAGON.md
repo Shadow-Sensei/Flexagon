@@ -1,5 +1,5 @@
 # Purpose
-Project Specifications, architechture, roadmap and planned directory structure.
+Project specifications, architecture, roadmap and planned directory structure.
 
 # Project Flexagon
 
@@ -25,8 +25,9 @@ RISC-V processor from first principles using VHDL.
 
 ## Development Roadmap
 
-- [ ] VHDL fundamentals
-- [ ] Combinational logic
+- [x] VHDL fundamentals for a first gate and testbench
+- [x] Verify two-input NAND logic with assertions and GTKWave
+- [ ] Extend combinational logic to arithmetic
 - [ ] Half adder and full adder
 - [ ] N-bit arithmetic circuits
 - [ ] Arithmetic Logic Unit
@@ -65,4 +66,4 @@ Directories will be introduced as development progresses.
 
 ## First arithmetic milestone
 
-Start with a self-checking NAND simulation. Then verify a half adder (four binary input pairs) and a one-bit full adder (eight input triples). Chain 32 full adders by wiring each carry-out to the next carry-in. Check the 32-bit sum and final carry against a widened 33-bit reference calculation. This is a learning implementation. The final ALU architecture remains open.
+The [NAND simulation](KNOWLEDGE.md#checkpoint-04--reading-the-nand-waveform) established the verification workflow. Next, verify a half adder (four binary input pairs) and a one-bit full adder (eight input triples). First check carry propagation with four stages. Then chain 32 full adders by wiring each carry-out to the next carry-in. Check the 32-bit sum and final carry against a widened 33-bit reference calculation. This is a learning implementation. The final ALU architecture remains open.
