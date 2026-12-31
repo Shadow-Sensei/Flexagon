@@ -1,7 +1,20 @@
-# Purpose 
-Chronological development log and next milestones
+# Flexagon development log
 
-# Development Log
+## Current status
+
+**31 December 2026 · Checkpoint 04 verified · Checkpoint 05 in progress**
+
+| Metric | Count | Evidence |
+|---|---:|---|
+| RTL modules implemented | 1 | [Two-input NAND gate](../rtl/gates/nand_gate.vhd) |
+| Self-checking testbenches | 1 | [NAND testbench](../testbench/nand_gate_tb.vhd) |
+| Passing simulations with saved waveforms | 1 | [NAND trace through 40 ns](../simulations/nand_gate.vcd) |
+| Binary input cases passed | 4/4 | 00, 01, 10 and 11 |
+| RV32I instructions implemented | 0 | Processor datapath and control are pending. |
+
+The simulation count covers distinct passing examples saved in the repository. The testbench also caught a deliberately substituted NOR gate at 20 ns. See [Checkpoint 04](#checkpoint-04--first-hardware-verification) for the test results.
+
+**Next step** — [Derive the half adder](#checkpoint-05--from-gates-to-arithmetic), then write the VHDL and check both outputs for all four input pairs. No adder has been verified yet.
 
 ## Day 0 — 22 December 2026
 
@@ -13,14 +26,14 @@ Chronological development log and next milestones
 - Verified GHDL, GTKWave and Git installations.
 - Reviewed fundamental binary addition concepts.
 
-### Implementation Status
+### Starting counts on 22 December 2026
 
 - RTL modules implemented: 0
 - Testbenches implemented: 0
 - Instructions supported: 0
 - Simulations completed: 0
 
-### Next Milestone
+### Planned on Day 0
 
 Flexagon 01 — VHDL Fundamentals and First Simulation
 
@@ -47,7 +60,7 @@ No RTL, testbench or simulation work in this checkpoint. Redraw the circuits, co
 - Compared two four-input NAND implementations by hand. Reviewed current division, sizing, buffering and load-dependent delay. See [Checkpoint 2 notes](KNOWLEDGE.md#checkpoint-2--26-december-2026).
 - No processor architecture changes. The target hardware remains open. No RTL, testbench, simulation, synthesis or hardware verification completed in this checkpoint.
 
-### Resume here
+### Next steps at this checkpoint
 
 Explain why the same VHDL description can be simulated or synthesized and how an FPGA and ASIC might implement it differently. Then predict the four rows of a two-input NAND, write the entity and architecture in VS Code, and build a self-checking testbench. Run all four cases in GHDL and inspect the waveform in GTKWave. The developer writes and commits the implementation, tests and waveforms.
 
@@ -63,7 +76,7 @@ Explain why the same VHDL description can be simulated or synthesized and how an
 
 The source was analysed locally. No passing testbench, waveform, synthesis or hardware timing result has been reported. The NAND and testbench are absent at their planned paths on main at this checkpoint. The trace is a prediction, not a simulator log.
 
-### Resume here
+### Next steps at this checkpoint
 
 1. Write a portless `nand_gate_tb` with three internal signals. Instantiate `work.nand_gate(dataflow)` and connect its ports.
 2. Check 00, 01, 10 and 11 against independent expected values. Allow settling before each assertion. Run in GHDL and inspect the waveform in GTKWave.
@@ -87,7 +100,7 @@ The developer writes and commits the implementation and verification files. No c
 
 One combinational block has passed exhaustive binary functional simulation. Other logic states, synthesized hardware, physical timing and processor instructions remain unverified. The 10 ns spacing is a test choice. See the [trace and timing notes](KNOWLEDGE.md#checkpoint-04--reading-the-nand-waveform).
 
-### Checkpoint 05 — From gates to arithmetic
+## Checkpoint 05 — From gates to arithmetic
 
 Start with pencil and paper. For each pair of one-bit inputs, write their sum as a two-bit binary number. Which column is the sum bit and which is the carry? Derive each Boolean expression independently before writing VHDL.
 
